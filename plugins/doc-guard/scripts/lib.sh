@@ -107,10 +107,27 @@ doc_guard_review_style() {
   fi
 }
 
+doc_guard_linked_from_claude_home() {
+  local path entry target
+  path=$(readlink -f "$1") || return 1
+  for entry in "$HOME"/.claude/{CLAUDE.md,CLAUDE.local.md,rules,agents,commands,skills,output-styles} \
+    "$HOME"/.claude/{rules,agents,commands,skills,output-styles}/*; do
+    [ -L "$entry" ] || continue
+    target=$(readlink -f "$entry") || continue
+    [ "$path" = "$target" ] && return 0
+    case $path in "$target"/*) return 0 ;; esac
+  done
+  return 1
+}
+
 doc_guard_criteria_kind() {
   local root rel
   if ! doc_guard_is_doc "$1"; then
     echo comment
+    return
+  fi
+  if doc_guard_linked_from_claude_home "$1"; then
+    echo agent
     return
   fi
   root=$(git -C "$(dirname "$1")" rev-parse --show-toplevel 2>/dev/null)

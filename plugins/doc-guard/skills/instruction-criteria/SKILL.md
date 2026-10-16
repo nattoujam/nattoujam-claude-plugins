@@ -7,7 +7,7 @@ description: Criteria for writing instructions read by Claude. Load this BEFORE 
 
 <!-- criteria: agent -->
 
-## Claude への指示文書の基準(CLAUDE.md・CLAUDE.local.md・AGENTS.md・SKILL.md と、.claude/・agents/・commands/・skills/・output-styles/・prompts/ 配下の .md)
+## Claude への指示文書の基準(CLAUDE.md・CLAUDE.local.md・AGENTS.md・SKILL.md と、.claude/・agents/・commands/・skills/・output-styles/・prompts/ 配下の .md と、~/.claude/ から symlink で指されている .md)
 
 読み手は Claude です。セッションの開始時や該当する作業の前に読み込み、指示として従います。書いた人に意図を聞き返せません。
 
