@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/doc-criteria.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/criteria-gate.sh"
           }
         ]
       }
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/doc-criteria.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/criteria-gate.sh"
           }
         ]
       }
@@ -56,7 +56,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/doc-review.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/diff-review.sh comment",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/diff-review.sh doc",
+            "timeout": 300
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/instruction-audit.sh",
             "timeout": 300
           }
         ]

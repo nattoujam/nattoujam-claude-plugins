@@ -14,17 +14,20 @@ state_dir=$(doc_guard_state_dir)
 loaded="$state_dir/$session${agent:+.$agent}.criteria"
 
 if [ "$event" = PostToolUse ]; then
-  case $(printf '%s' "$input" | jq -r '.tool_input.skill // ""') in
-    doc-guard:doc-criteria|doc-criteria) : > "$loaded" ;;
-  esac
+  skill=$(printf '%s' "$input" | jq -r '.tool_input.skill // ""')
+  skill=${skill#doc-guard:}
+  for target in comment doc instruction; do
+    [ "$skill" = "$(doc_guard_target_skill "$target")" ] && : > "$loaded.$target"
+  done
   exit 0
 fi
 
-[ -f "$loaded" ] && exit 0
 path=$(printf '%s' "$input" | jq -r '.tool_input.file_path // ""')
 [ -n "$path" ] || exit 0
 doc_guard_skipped "$path" && exit 0
 style=$(doc_guard_review_style "$path") || exit 0
+target=$(doc_guard_target "$path")
+[ -f "$loaded.$target" ] && exit 0
 
 text=$(doc_guard_added_text "$input") || exit 0
 printf '%s\n' "$text" | awk -v style="$style" "$DOC_GUARD_AWK_LIB"'
@@ -34,8 +37,9 @@ printf '%s\n' "$text" | awk -v style="$style" "$DOC_GUARD_AWK_LIB"'
   END { exit !hit }
 ' || exit 0
 
-jq -n '{hookSpecificOutput: {
+skill=$(doc_guard_target_skill "$target")
+jq -n --arg skill "$skill" '{hookSpecificOutput: {
   hookEventName: "PreToolUse",
   permissionDecision: "deny",
-  permissionDecisionReason: "コメントや文書を書く前に、Skill ツールで doc-guard:doc-criteria を読み込んでください。読み込んだら、その基準に沿ってこの書き込みをやり直してください。"
+  permissionDecisionReason: "この書き込みの前に、Skill ツールで doc-guard:\($skill) を読み込んでください。読み込んだら、その基準に沿ってこの書き込みをやり直してください。"
 }}'

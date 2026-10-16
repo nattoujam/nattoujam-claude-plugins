@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+target=$1
 input=$(cat)
 session=$(printf '%s' "$input" | jq -r '.session_id // "nosession"')
 active=$(printf '%s' "$input" | jq -r '.stop_hook_active // false')
@@ -13,11 +14,23 @@ state_dir=$(doc_guard_state_dir)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-doc_guard_turn_review_hunks "$session" | awk -v dir="$work" '
-  /^\001/ { n++; f = dir "/" n; printf "[%d] %s\n", n, substr($0, 2) >> dir "/items.md"; print substr($0, 2) > f; next }
-  n { print >> dir "/items.md"; if ($0 ~ /^\+/) print >> f }
+doc_guard_turn_review_hunks "$session" > "$work/hunks"
+grep -a $'^\001' "$work/hunks" | cut -c2- | sed 's/ (.*)$//' | sort -u | while IFS= read -r path; do
+  [ "$(doc_guard_target "$path")" = "$target" ] && printf '%s\n' "$path"
+done > "$work/paths"
+[ -s "$work/paths" ] || exit 0
+
+awk -v dir="$work" -v paths="$work/paths" '
+  BEGIN { while ((getline l < paths) > 0) want[l] = 1 }
+  /^\001/ {
+    p = substr($0, 2); sub(/ \(.*\)$/, "", p)
+    if (!(p in want)) { n_on = 0; next }
+    n_on = 1; n++; f = dir "/" n
+    printf "[%d] %s\n", n, substr($0, 2) >> dir "/items.md"; print substr($0, 2) > f; next
+  }
+  n_on { print >> dir "/items.md"; if ($0 ~ /^\+/) print >> f }
   END { if (n) printf "\n" >> dir "/items.md" }
-'
+' "$work/hunks"
 [ -s "$work/items.md" ] || exit 0
 
 hash=$(sha256sum < "$work/items.md" | cut -d' ' -f1)
@@ -28,12 +41,12 @@ if [ ! -f "$cache" ]; then
     doc_guard_criteria_kind "$(head -n1 "$f" | sed 's/ (.*)$//')"
   done | sort -u | paste -sd' ')
   {
-    cat "$here/../prompts/doc-reviewer.md"
-    awk -v kinds="common $kinds" '
+    cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
+    awk -v kinds="$kinds" '
       BEGIN { n = split(kinds, a, " "); for (i = 1; i <= n; i++) want[a[i]] = 1 }
       /^<!-- criteria: [a-z-]+ -->$/ { kind = $3; next }
       kind != "" && (kind in want)
-    ' "$here/../skills/doc-criteria/SKILL.md"
+    ' "$here/../skills/$(doc_guard_target_skill "$target")/SKILL.md"
   } > "$work/system.md"
   out=$(timeout "${DOC_GUARD_REVIEW_TIMEOUT:-280}" claude -p \
     --model "${DOC_GUARD_REVIEW_MODEL:-sonnet}" \
@@ -68,7 +81,7 @@ else
   [ -n "$findings" ] || exit 0
 fi
 
-last="$state_dir/$session.docreview.last"
+last="$state_dir/$session.$target.docreview.last"
 findings_hash=$(printf '%s' "$findings" | sha256sum | cut -d' ' -f1)
 
 if [[ $active == true && -f $last && $(cat "$last") == "$findings_hash" ]]; then

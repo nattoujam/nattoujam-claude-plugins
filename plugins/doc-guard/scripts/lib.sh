@@ -42,7 +42,7 @@ doc_guard_ignored() {
 
 doc_guard_skipped() {
   case $1 in
-    */.claude/*|*/scratchpad/*|/tmp/*|*/memory/*) return 0 ;;
+    "$HOME"/.claude/*|*/scratchpad/*|/tmp/*|*/memory/*) return 0 ;;
   esac
   doc_guard_ignored "$1"
 }
@@ -124,6 +124,22 @@ doc_guard_criteria_kind() {
   case $(basename "$rel") in
     development*|contributing*|hacking*|architecture*) echo dev-docs ;;
     *) echo readme ;;
+  esac
+}
+
+doc_guard_target() {
+  case $(doc_guard_criteria_kind "$1") in
+    comment) echo comment ;;
+    agent) echo instruction ;;
+    *) echo doc ;;
+  esac
+}
+
+doc_guard_target_skill() {
+  case $1 in
+    comment) echo comment-criteria ;;
+    instruction) echo instruction-criteria ;;
+    doc) echo doc-criteria ;;
   esac
 }
 
