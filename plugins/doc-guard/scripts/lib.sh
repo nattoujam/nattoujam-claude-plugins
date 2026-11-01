@@ -68,6 +68,17 @@ doc_guard_state_dir() {
   printf '%s' "$dir"
 }
 
+DOC_GUARD_MAX_RETRIES=3
+
+DOC_GUARD_REPORT_GUIDE="直したあとの応答は、このターンのもともとの作業の完了報告として書く。指摘への対応はその報告の中に短く含め、対応だけの報告にしない。"
+
+doc_guard_retry_count() {
+  local file=$1 active=$2 count=0
+  [ "$active" = true ] && [ -f "$file" ] && count=$(($(cat "$file") + 1))
+  printf '%s' "$count" > "$file"
+  printf '%s' "$count"
+}
+
 doc_guard_is_doc() {
   case $1 in
     *.md|*.markdown|*.rst|*.adoc) return 0 ;;

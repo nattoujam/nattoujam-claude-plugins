@@ -13,6 +13,7 @@ here=$(dirname "${BASH_SOURCE[0]}")
 state_dir=$(doc_guard_state_dir)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+retries=$(doc_guard_retry_count "$state_dir/$session.$target.docreview.retries" "$active")
 
 doc_guard_turn_review_hunks "$session" > "$work/hunks"
 grep -a $'^\001' "$work/hunks" | cut -c2- | sed 's/ (.*)$//' | sort -u | while IFS= read -r path; do
@@ -26,20 +27,30 @@ awk -v dir="$work" -v paths="$work/paths" '
     p = substr($0, 2); sub(/ \(.*\)$/, "", p)
     if (!(p in want)) { n_on = 0; next }
     n_on = 1; n++; f = dir "/" n
-    printf "[%d] %s\n", n, substr($0, 2) >> dir "/items.md"; print substr($0, 2) > f; next
+    printf "[%d] %s\n", n, substr($0, 2) > (f ".item"); print substr($0, 2) > f; next
   }
-  n_on { print >> dir "/items.md"; if ($0 ~ /^\+/) print >> f }
-  END { if (n) printf "\n" >> dir "/items.md" }
+  n_on { print >> (f ".item"); if ($0 ~ /^\+/) print >> f }
 ' "$work/hunks"
+
+rejected="$state_dir/$session.$target.docreview.rejected"
+touch "$rejected"
+item_key() { sha256sum < "$work/$1" | cut -d' ' -f1; }
+items=$(find "$work" -name '*.item' | wc -l)
+for ((id = 1; id <= items; id++)); do
+  grep -qxF "$(item_key "$id")" "$rejected" && continue
+  cat "$work/$id.item" >> "$work/items.md"
+  printf '%s\n' "$id" >> "$work/kept"
+done
 [ -s "$work/items.md" ] || exit 0
+echo >> "$work/items.md"
 
 hash=$(sha256sum < "$work/items.md" | cut -d' ' -f1)
 cache="$state_dir/$session.docreview.$hash"
 
 if [ ! -f "$cache" ]; then
-  kinds=$(for f in "$work"/[0-9]*; do
-    doc_guard_criteria_kind "$(head -n1 "$f" | sed 's/ (.*)$//')"
-  done | sort -u | paste -sd' ')
+  kinds=$(while IFS= read -r id; do
+    doc_guard_criteria_kind "$(head -n1 "$work/$id" | sed 's/ (.*)$//')"
+  done < "$work/kept" | sort -u | paste -sd' ')
   {
     cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
     awk -v kinds="$kinds" '
@@ -71,10 +82,11 @@ if [ -z "$verdicts" ]; then
   findings=$(grep -a '^\[' "$work/items.md")
 else
   header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。記述を削除するか、却下理由に当たらない形に直してください。
-却下が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の却下はユーザーに直接表示されます。"
+却下が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の却下はユーザーに直接表示されます。同じ記述を再び却下することはありません。"
   findings=$(printf '%s' "$verdicts" | jq -r '.[] | select(.verdict == "reject") | "\(.id)\t\(.category)\t\(.reason)"' |
     while IFS=$'\t' read -r id category reason; do
       [ -f "$work/$id" ] || continue
+      item_key "$id" >> "$rejected"
       printf -- '- %s [%s] %s\n' "$(head -n1 "$work/$id")" "$category" "$reason"
       tail -n +2 "$work/$id" | sed 's/^/    /'
     done)
@@ -84,9 +96,11 @@ fi
 last="$state_dir/$session.$target.docreview.last"
 findings_hash=$(printf '%s' "$findings" | sha256sum | cut -d' ' -f1)
 
-if [[ $active == true && -f $last && $(cat "$last") == "$findings_hash" ]]; then
+if ((retries >= DOC_GUARD_MAX_RETRIES)) || [[ $active == true && -f $last && $(cat "$last") == "$findings_hash" ]]; then
   if [ -z "$verdicts" ]; then
     summary="doc-guard: 文書・コメントのレビューを実行できないまま応答が終わりました。次の記述は未レビューです。"
+  elif ((retries >= DOC_GUARD_MAX_RETRIES)); then
+    summary="doc-guard: 差し戻しが上限の${DOC_GUARD_MAX_RETRIES}回に達したので、文書・コメントのレビューで却下された次の記述を残したまま応答を終えました。"
   else
     summary="doc-guard: 文書・コメントのレビューで却下された記述が残ったまま応答が終わりました。"
   fi
@@ -99,6 +113,7 @@ printf '%s' "$findings_hash" > "$last"
 
 cat >&2 <<MSG
 $header
+$DOC_GUARD_REPORT_GUIDE
 
 $findings
 MSG
