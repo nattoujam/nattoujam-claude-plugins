@@ -1,11 +1,11 @@
 ---
 name: doc-criteria
-description: Criteria for which text to write in documents read by people. Load this BEFORE adding or editing README.md, docs/*.md, CONTRIBUTING.md, or other documentation prose. Not for instructions read by Claude (CLAUDE.md, SKILL.md, rules), which use instruction-criteria.
+description: Criteria for which text to write in documents read by people. Load this BEFORE adding or editing README.md, docs/*.md, CONTRIBUTING.md, design logs, ADRs, changelogs, or other documentation prose. Not for instructions read by Claude (CLAUDE.md, SKILL.md, rules), which use instruction-criteria.
 ---
 
 # 人が読む文書の基準
 
-共通の基準と、各節の見出しの括弧に書かれた対象が書くファイルに当てはまる基準に従います。
+書く文書が何のためのもので、誰が読むかを先に決め、見出しの括弧と読み手の説明がそれに合う節の基準に従います。ファイル名だけで決めません。共通の基準は、見出しの括弧に書かれた対象に当てはまるときだけ従います。
 
 @${CLAUDE_PLUGIN_ROOT}/criteria/common.md
 
@@ -48,3 +48,23 @@ description: Criteria for which text to write in documents read by people. Load 
 
 - 技術スタック、モジュールの責務
 - 開発用のコマンド、テストの手順と、その結果として読み手に見えるもの
+
+<!-- criteria: record -->
+
+## 記録文書の基準(設計ログ、ADR、CHANGELOG、議事録など、判断や変更の経緯を残すことが目的の文書)
+
+読み手は、後から判断や変更の経緯をたどる人です。いつ何が起き、何をなぜ決めたかを知るために読みます。経緯と理由がこの文書の中身なので、共通の基準の history と rationale は当てはめません。
+
+### 書かないもの
+
+- mechanism: 判断ではなく、実装の手順の説明(関数名・内部で使う API の呼び方・どのファイルが何を呼ぶか)。実装について何をなぜ決めたかは書いてよい
+- copy: 正本(コード、設定ファイル、スキーマ、外部の公式ドキュメント)にある一覧の書き写し(設定項目・オプション・ファイルの一覧など)。正本の場所を指す一文と、ある時点の判断の中身として書いた値は copy ではない
+
+### 書いてよいもの
+
+上のどれにも当てはまらないものだけです。
+
+- 日付のついた観察・判断と、その根拠
+- 採用・却下・保留した案と、その理由、外す条件、再開する条件
+- 変更の事実と、その理由
+- 文書の今の状態を表す項目(現在のフェーズ、期限、未決の問いなど)

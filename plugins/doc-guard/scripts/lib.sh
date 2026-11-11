@@ -131,36 +131,29 @@ doc_guard_linked_from_claude_home() {
   return 1
 }
 
-doc_guard_criteria_kind() {
+doc_guard_target() {
   local root rel
   if ! doc_guard_is_doc "$1"; then
     echo comment
     return
   fi
   if doc_guard_linked_from_claude_home "$1"; then
-    echo agent
+    echo instruction
     return
   fi
   root=$(git -C "$(dirname "$1")" rev-parse --show-toplevel 2>/dev/null)
   rel=$(printf '%s' "${1#"${root:-/}"/}" | tr '[:upper:]' '[:lower:]')
   case $(basename "$rel") in
-    claude.md|claude.local.md|agents.md|skill.md) echo agent; return ;;
+    claude.md|claude.local.md|agents.md|skill.md) echo instruction; return ;;
   esac
   case /$rel in
-    */.claude/*|*/agents/*|*/commands/*|*/skills/*|*/output-styles/*|*/prompts/*) echo agent; return ;;
+    */.claude/*|*/agents/*|*/commands/*|*/skills/*|*/output-styles/*|*/prompts/*) echo instruction; return ;;
   esac
-  case $(basename "$rel") in
-    development*|contributing*|hacking*|architecture*) echo dev-docs ;;
-    *) echo readme ;;
-  esac
+  echo doc
 }
 
-doc_guard_target() {
-  case $(doc_guard_criteria_kind "$1") in
-    comment) echo comment ;;
-    agent) echo instruction ;;
-    *) echo doc ;;
-  esac
+doc_guard_outline() {
+  awk '/^(```|~~~)/ { fence = !fence; next } !fence && /^#{1,6}[ \t]/ { print; if (++n >= 40) exit }' "$1"
 }
 
 doc_guard_target_skill() {

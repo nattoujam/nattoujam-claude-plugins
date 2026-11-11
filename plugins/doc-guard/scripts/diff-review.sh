@@ -44,20 +44,24 @@ done
 [ -s "$work/items.md" ] || exit 0
 echo >> "$work/items.md"
 
+if [ "$target" = doc ]; then
+  {
+    printf '# 文書の見出し\n\n'
+    while IFS= read -r path; do
+      printf '## %s\n\n' "$path"
+      doc_guard_outline "$path"
+      echo
+    done < "$work/paths"
+  } >> "$work/items.md"
+fi
+
 hash=$(sha256sum < "$work/items.md" | cut -d' ' -f1)
 cache="$state_dir/$session.docreview.$hash"
 
 if [ ! -f "$cache" ]; then
-  kinds=$(while IFS= read -r id; do
-    doc_guard_criteria_kind "$(head -n1 "$work/$id" | sed 's/ (.*)$//')"
-  done < "$work/kept" | sort -u | paste -sd' ')
   {
     cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
-    awk -v kinds="$kinds" '
-      BEGIN { n = split(kinds, a, " "); for (i = 1; i <= n; i++) want[a[i]] = 1 }
-      /^<!-- criteria: [a-z-]+ -->$/ { kind = $3; next }
-      kind != "" && (kind in want)
-    ' "$here/../skills/$(doc_guard_target_skill "$target")/SKILL.md"
+    awk '/^<!-- criteria: [a-z-]+ -->$/ { on = 1 } on' "$here/../skills/$(doc_guard_target_skill "$target")/SKILL.md"
   } > "$work/system.md"
   out=$(timeout "${DOC_GUARD_REVIEW_TIMEOUT:-280}" claude -p \
     --model "${DOC_GUARD_REVIEW_MODEL:-sonnet}" \
@@ -83,11 +87,11 @@ if [ -z "$verdicts" ]; then
 else
   header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。記述を削除するか、却下理由に当たらない形に直してください。
 却下が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の却下はユーザーに直接表示されます。同じ記述を再び却下することはありません。"
-  findings=$(printf '%s' "$verdicts" | jq -r '.[] | select(.verdict == "reject") | "\(.id)\t\(.category)\t\(.reason)"' |
-    while IFS=$'\t' read -r id category reason; do
+  findings=$(printf '%s' "$verdicts" | jq -r '.[] | select(.verdict == "reject") | "\(.id)\t\(.kind // "-")\t\(.category)\t\(.reason)"' |
+    while IFS=$'\t' read -r id kind category reason; do
       [ -f "$work/$id" ] || continue
       item_key "$id" >> "$rejected"
-      printf -- '- %s [%s] %s\n' "$(head -n1 "$work/$id")" "$category" "$reason"
+      printf -- '- %s [%s/%s] %s\n' "$(head -n1 "$work/$id")" "$kind" "$category" "$reason"
       tail -n +2 "$work/$id" | sed 's/^/    /'
     done)
   [ -n "$findings" ] || exit 0
