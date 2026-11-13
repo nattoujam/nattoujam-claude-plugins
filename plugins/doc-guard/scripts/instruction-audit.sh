@@ -51,14 +51,10 @@ doc-guard:instruction-criteria は system prompt に含めてあるので、Skil
 $(cat "$history")
 </previous>"
     fi
-    out=$(cd "$root" && timeout "${DOC_GUARD_REVIEW_TIMEOUT:-280}" claude -p \
-      --model "${DOC_GUARD_REVIEW_MODEL:-sonnet}" \
+    out=$(cd "$root" && doc_guard_claude_p "$session" instruction-audit \
       --tools "Read,Grep,Glob,Skill" \
       --allowedTools "Read,Grep,Glob,Skill" \
-      --settings '{"disableAllHooks": true, "outputStyle": "default"}' \
-      --no-session-persistence \
-      --system-prompt-file "$work/system.md" \
-      --output-format json <<< "$prompt" 2>/dev/null)
+      --system-prompt-file "$work/system.md" <<< "$prompt")
     result=$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null)
     if printf '%s\n' "$result" | grep -qE '^FINDINGS: [0-9]+$'; then
       printf '%s' "$result" > "$cache"

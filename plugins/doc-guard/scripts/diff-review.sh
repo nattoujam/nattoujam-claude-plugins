@@ -63,13 +63,9 @@ if [ ! -f "$cache" ]; then
     cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
     awk '/^<!-- criteria: [a-z-]+ -->$/ { on = 1 } on' "$here/../skills/$(doc_guard_target_skill "$target")/SKILL.md"
   } > "$work/system.md"
-  out=$(timeout "${DOC_GUARD_REVIEW_TIMEOUT:-280}" claude -p \
-    --model "${DOC_GUARD_REVIEW_MODEL:-sonnet}" \
+  out=$(doc_guard_claude_p "$session" "diff-review:$target" \
     --tools "" \
-    --settings '{"disableAllHooks": true, "outputStyle": "default"}' \
-    --no-session-persistence \
-    --system-prompt-file "$work/system.md" \
-    --output-format json < "$work/items.md" 2>/dev/null)
+    --system-prompt-file "$work/system.md" < "$work/items.md")
   verdicts=$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null | awk '/^\[/ { on = 1 } on { print } on && /\]$/ { exit }')
   if printf '%s' "$verdicts" | jq -e 'type == "array"' >/dev/null 2>&1; then
     printf '%s' "$verdicts" > "$cache"

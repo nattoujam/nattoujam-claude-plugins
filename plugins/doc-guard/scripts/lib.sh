@@ -68,6 +68,25 @@ doc_guard_state_dir() {
   printf '%s' "$dir"
 }
 
+doc_guard_claude_p() {
+  local session=$1 name=$2 out log
+  shift 2
+  out=$(timeout "${DOC_GUARD_REVIEW_TIMEOUT:-280}" claude -p \
+    --model "${DOC_GUARD_REVIEW_MODEL:-sonnet}" \
+    --settings '{"disableAllHooks": true, "outputStyle": "default"}' \
+    --no-session-persistence \
+    --output-format json "$@" 2>/dev/null)
+  log=${XDG_STATE_HOME:-$HOME/.local/state}/claude-hooks/llm-runs.jsonl
+  # 行の形は claude-analysis の llm_runs.py が読む形と揃えるため、変えるときは v を上げて両方を直す。
+  mkdir -p "${log%/*}" 2>/dev/null &&
+    printf '%s' "$out" | jq -c --arg s "$session" --arg src "doc-guard:$name" '{
+        v: 1, ts: (now | todate), session_id: $s, source: $src,
+        cost_usd: .total_cost_usd, usage: (.usage // {}),
+        models: ((.modelUsage // {}) | keys), duration_ms: .duration_ms
+      }' >> "$log" 2>/dev/null
+  printf '%s' "$out"
+}
+
 DOC_GUARD_MAX_RETRIES=3
 
 DOC_GUARD_REPORT_GUIDE="直したあとの応答は、このターンのもともとの作業の完了報告として書く。指摘への対応はその報告の中に短く含め、対応だけの報告にしない。"
