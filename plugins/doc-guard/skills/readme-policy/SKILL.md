@@ -1,13 +1,13 @@
 ---
 name: readme-policy
-description: Write, review, or restructure a README.md according to the user's README policy. Use when writing a README from scratch, when a README has grown too long and needs splitting into docs/, when deciding what belongs in the README versus elsewhere, or when reviewing an existing one. Triggers on "READMEを書いて" / "READMEが長い" / "READMEを整理して" / "READMEに追記して" / "READMEをレビューして", and on questions about how much of an external service's setup procedure to document.
+description: Write, review, or restructure a README.md according to the user's README policy. Use when writing a README from scratch, when a README has grown too long and needs trimming, when deciding what belongs in the README versus CLAUDE.md, or when reviewing an existing one. Triggers on "READMEを書いて" / "READMEが長い" / "READMEを整理して" / "READMEに追記して" / "READMEをレビューして", and on questions about how much of an external service's setup procedure to document.
 ---
 
 # README の書き方
 
 ## 原則
 
-README は**評価と最初の一歩のための文書**。「これは何か」「自分に要るか」「どう動かすか」の 3 つに答えたら終わり。動かした後に必要になる知識は README に置かない。
+README は、利用者に要る情報を置く唯一の文書。先に「これは何か」「自分に要るか」「どう動かすか」に答え、そのあとに使っていて要る情報を置く。
 
 想定読者は未来の自分と、たまたま見に来た人。探しにくさの方が短さより高くつく。
 
@@ -20,29 +20,26 @@ README は**評価と最初の一歩のための文書**。「これは何か」
 5. `## セットアップ` — コピペで動く最短手順
 6. `## 使い方` — 最小の例から。オプションの網羅は避ける
 7. `## 制限` — 既知の制約（あれば）
-8. `## ドキュメント` — `docs/` 配下へのリンク（分割した場合のみ）
-9. `## ライセンス` — 1 行 + LICENSE への相対リンク
+8. `## ライセンス` — 1 行 + LICENSE への相対リンク
 
-## 何を外に出すか
+## 何をどこに書くか
 
-書き始める前に、Skill ツールで `doc-guard:doc-criteria` を読み込む。各記述をその基準で判定し、「書かないもの」に当たる記述は README からも `docs/` からも消す。
+書き始める前に、Skill ツールで `doc-guard:doc-criteria` を読み込む。各記述をその基準で判定し、「書かないもの」に当たる記述は消す。
 
-残った節に**「使い始める前に読む必要があるか？」**を問う。NO なら README から出す。
+残った記述は、読み手で行き先を決める。`docs/` 配下にファイルを作って移さない。
+
+| 読み手 | 行き先 |
+|---|---|
+| 利用者 | README.md |
+| 開発中の Claude Code | CLAUDE.md。`doc-guard:instruction-criteria` に従って書く |
+| どちらでもない | 書かない |
 
 | 内容 | 行き先 |
 |---|---|
-| 踏み抜くと運用を誤る制約や罠 | README の `## 制限`。開発時にしか関わらないものは `docs/development.md` |
-| 任意機能の設定（外部サービス連携など） | `docs/<機能名>.md` |
-| モジュールの責務、開発者向けの検証手順、テストの回し方 | `docs/development.md` |
-| 貢献手順、行動規範、脆弱性報告 | `CONTRIBUTING.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` |
-
-`docs/` への相対リンクは GitHub 上でそのまま動く。
-
-### 切り出したファイルの見出し
-
-- **1 つの節だけを切り出す場合** — その節の `##` を `#` に上げ、配下の `###` も 1 段上げる
-- **複数の節をまとめる場合** — まとめ全体を表す `#` を新しく付け、元の `##` はそのまま残す。このとき **H1 と直下の H2 が同じ語にならない H1 を選ぶ**。`# 隔離とセキュリティ` の直下に `## 隔離` が来る形は不可で、`# 実行環境と権限` のように、まとめた節のどれとも重ならない名前にする
-- README の `## ドキュメント` 節に書くリンク文言は、切り出したファイルの H1 と一致させる
+| 踏み抜くと運用を誤る制約や罠 | README の `## 制限`。開発時にしか関わらないものは CLAUDE.md |
+| 任意機能の設定（外部サービス連携など） | README の `## セットアップ` の `###` 節 |
+| モジュールの責務、開発用のコマンド、検証手順、テストの回し方 | CLAUDE.md |
+| 貢献手順、行動規範、脆弱性報告 | 共同開発しているリポジトリだけ、`CONTRIBUTING.md` / `CODE_OF_CONDUCT.md` / `SECURITY.md` |
 
 ## 外部サービスの手順は書かない
 
@@ -94,8 +91,8 @@ README は**評価と最初の一歩のための文書**。「これは何か」
 
 ## 数値ガード
 
-- **150 行**を超えたら分割を検討する
-- `## ` 見出しが **8 個**を超えたら分割する
+- **150 行**を超えたら、利用者が読まない記述と、`doc-criteria` の「書かないもの」に当たる記述を探して消す
+- `## ` 見出しが **8 個**を超えたら、節をまとめる
 - 手書きの目次は作らない（GitHub が見出しから outline を自動生成する）
 
 ## 採らないもの
@@ -107,21 +104,21 @@ README は**評価と最初の一歩のための文書**。「これは何か」
 ## 手順（既存の README を整理するとき）
 
 1. **測る。** `wc -l README.md` と `grep -c '^## ' README.md`。ガードを超えているか数字で確認する
-2. **節ごとに分類する。** 上の「何を外に出すか」で行き先を決める。判定は節単位で、迷ったら「使い始める前に読むか」に戻る
-3. **移す。** `docs/` へ切り出し、README には `## ドキュメント` 節でリンクする。見出しは「切り出したファイルの見出し」に従う
+2. **記述ごとに分類する。** 上の「何をどこに書くか」で行き先を決める
+3. **移すか消す。** Claude Code 向けの記述は CLAUDE.md へ移す。どちらの読み手にも当たらない記述は消す
 4. **文体を整える。** 移した先も含め、「文体」に従って推敲する
-5. **取りこぼしを確認する。** 分割前の見出しが全部どこかに残っているか照合する。
+5. **消した節を確認する。** 整理前の見出しのうち、README にも CLAUDE.md にも無いものを出し、消すと決めたものだけか照合する。
 
    ```bash
    git show HEAD:README.md | grep -E '^#{2,3} ' | sed 's/^#* //' | while IFS= read -r h; do
-     grep -qrF "$h" README.md docs/ || echo "LOST: $h"
+     grep -qF "$h" README.md CLAUDE.md 2>/dev/null || echo "GONE: $h"
    done
    ```
-6. **測り直す。** README とドキュメント全体の行数を出し、削減量を報告する
+6. **測り直す。** README の行数を出し、削減量を報告する
 7. **リンクを検証する。** markdown リンクの参照先だけを抜き出して確かめる。素の URL を `grep` すると、表セルやコード中の例示 URL を拾って誤検知する。
 
    ```bash
-   grep -rhoE '\]\([^)]+\)' README.md docs/*.md | sed -e 's/^](//' -e 's/)$//' | sort -u |
+   grep -hoE '\]\([^)]+\)' README.md | sed -e 's/^](//' -e 's/)$//' | sort -u |
    while read -r t; do
      case "$t" in
        http*) printf '%s  %s\n' "$(curl -sSL -o /dev/null -w '%{http_code}' --max-time 20 "$t")" "$t" ;;
@@ -133,6 +130,5 @@ README は**評価と最初の一歩のための文書**。「これは何か」
 
 ## 注意
 
-- 分割は**移動**であって削除ではない。内容を落とす場合は、何をなぜ落としたか明示して承認を得る
-- `docs/` 配下は README のガード（150 行 / H2 8 個）の対象外。参照用なので網羅してよい
-- README を短くするために説明を薄めない。節を移すことで短くする
+- 内容を消す場合は、何をなぜ消したか明示して承認を得る
+- 利用者に要る説明は、行数のために薄めない。行数は「書かないもの」に当たる記述を消して減らす

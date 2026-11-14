@@ -15,7 +15,7 @@ hook や output style を含むプラグイン（`doc-guard` / `shell-guard` / `
 
 - `doc-guard` — 追加・変更した記述をレビューし、不要なものを差し戻す hook。対象ごとに別の基準でレビューし、そのターンで対象が変わったときだけ動きます。`~/.claude/` 配下、scratchpad、`/tmp` は検査しません
   - コード・設定ファイルのコメント: 変更した行をレビューします。基準はスキル `comment-criteria`
-  - README・`docs/`・設計ログなど人が読む文書: 変更した行をレビューします。文書の目的と読み手に合わせて、利用者向け・開発者向け・記録文書（設計ログ・ADR・CHANGELOG など）の基準を使い分けます。記録文書では、経緯と理由を書いてよいものとして扱います。基準はスキル `doc-criteria`。README.md を書く/分割するスキル `readme-policy` も含みます
+  - README・設計ログなど人が読む文書: 変更した行をレビューします。文書の目的と読み手に合わせて、利用者向け・記録文書（設計ログ・ADR・CHANGELOG など）の基準を使い分けます。記録文書では、経緯と理由を書いてよいものとして扱います。基準はスキル `doc-criteria`。利用者向けの記述は README.md に、Claude Code 向けの記述は CLAUDE.md に書かせ、`docs/` には文書を作らせません。README.md を書く/整理するスキル `readme-policy` も含みます
   - CLAUDE.md・rules・SKILL.md など Claude への指示文書: 変更したファイル全体を、Claude Code 組み込みの prompt-audit と合わせて監査します。基準はスキル `instruction-criteria`。同じ監査はスキル `instructions-audit` で手動でも実行できます
 - `shell-guard` — Bash の危ない書き方を止める hook
   - 使い捨ての `python - <<EOF` を止めます。コマンドの先頭行に `# 理由: …` があれば通します

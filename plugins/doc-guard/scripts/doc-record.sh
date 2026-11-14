@@ -22,7 +22,7 @@ printf '%s\n' "$text" >> "$state_dir/$session.$key.added"
 if [[ $(basename "$path") == README.md && -f $path ]]; then
   lines=$(wc -l < "$path")
   if (( lines > 150 )); then
-    printf 'README.md が %d 行あり、上限の 150 行を超えています。readme-policy に従い、節単位で docs/ へ分割してください。\n' "$lines" >&2
+    printf 'README.md が %d 行あり、上限の 150 行を超えています。readme-policy に従い、利用者が読まない記述と書かないものに当たる記述を消してください。docs/ へは分割しません。\n' "$lines" >&2
     exit 2
   fi
 fi
