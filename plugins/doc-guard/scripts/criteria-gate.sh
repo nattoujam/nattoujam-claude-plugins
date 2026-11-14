@@ -4,7 +4,6 @@ set -uo pipefail
 input=$(cat)
 event=$(printf '%s' "$input" | jq -r '.hook_event_name // ""')
 session=$(printf '%s' "$input" | jq -r '.session_id // "nosession"')
-# Claude Code はサブエージェント内の hook にも親と同じ session_id を渡すため。
 agent=$(printf '%s' "$input" | jq -r '.agent_id // ""')
 
 # shellcheck source=./lib.sh

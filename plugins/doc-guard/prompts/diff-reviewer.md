@@ -19,6 +19,6 @@
 ## 出力
 
 JSON 配列だけを出力します。前置き・説明・コードフェンスは付けません。
-[{"id": 番号, "kind": "選んだ種類ごとの基準の名前", "verdict": "keep" | "reject", "category": "history" | "rationale" | "restate" | "extra" | "mechanism" | "deployment" | "copy" | null, "reason": "30字以内"}]
+[{"id": 番号, "kind": "選んだ種類ごとの基準の名前", "verdict": "keep" | "reject", "category": "history" | "rationale" | "restate" | "deliberation" | "extra" | "mechanism" | "deployment" | "copy" | null, "reason": "30字以内"}]
 
 # 基準

@@ -1,7 +1,7 @@
 {
   "name": "doc-guard",
   "displayName": "Doc Guard",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "description": "Hooks that review code comments, documents read by people, and Claude instruction files separately at stop, each only when its target changed, plus the criteria skills for each target, README writing, and whole-file instruction audits.",
   "author": {
     "name": "nattoujam"
