@@ -6,6 +6,15 @@
 
 doc-guard 以外の plugin で必要になったら、ラッパーを doc-guard の外へ出すかをユーザーに確認する。`tests/no-direct-claude-p.sh` は lib.sh 以外の呼び出しを失敗にする。
 
+## README の依存に「任意」と書いたコマンドを呼ぶとき
+
+plugin は、README の `## 依存` で任意としたコマンド（`claude-analysis` など）が無い環境でも、有るときと同じ判定・出力を返すようにする。このマーケットプレイスは公開していて、任意のコマンドを入れていないマシンにも plugin が入る。hook は終了コードと stdout で Claude Code に結果を返すため、任意のコマンドのエラーや出力が漏れると、そのまま hook の失敗や誤ったブロックになる。
+
+- 呼び出しは stdout と stderr を捨て、`|| true` で終了コードを無視する。`lib.sh` の `doc_guard_claude_p` が `claude-analysis` を呼ぶ箇所が例
+- 呼び出しを足したら、そのコマンドを PATH から外して hook の出力が変わらないことを確かめるテストを `tests/` に足す。`tests/llm-log-contract.sh` の後半が例
+- 必須の依存（`jq`・`git` など）はこの対象外。無ければ hook は動かないので、`|| true` で握りつぶさない
+- 任意の依存を新しく呼ぶときは、先に README の `## 依存` に任意として足す
+
 ## テスト
 
 `tests/*.sh` は `.githooks/pre-commit` からコミットのたびに走る。clone した直後は `git config core.hooksPath .githooks` を実行して有効にする。

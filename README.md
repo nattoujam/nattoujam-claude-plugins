@@ -2,6 +2,12 @@
 
 自作の [Claude Code](https://code.claude.com) skill / plugin を配布する個人用マーケットプレイスです。
 
+## 依存
+
+- `bash` と `jq` — hook を含むプラグイン（`doc-guard` / `shell-guard`）に必要です
+- `git` — `doc-guard` に必要です
+- `claude-analysis`（任意）— 入っていると、`doc-guard` がレビューで使った `claude -p` の消費を記録します。無くても `doc-guard` は同じように動きます
+
 ## セットアップ
 
 ```
