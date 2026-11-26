@@ -4,29 +4,35 @@ cd "$(dirname "$0")/.."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-export PATH="$PWD/tests/fake-claude:$PATH" XDG_STATE_HOME="$work"
-log=$work/claude-hooks/llm-runs.jsonl
+mkdir "$work/bin"
+cat > "$work/bin/claude-analysis" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" > "$work/args"
+cat > "$work/stdin"
+EOF
+chmod +x "$work/bin/claude-analysis"
 
 # shellcheck source=../plugins/doc-guard/scripts/lib.sh
 . plugins/doc-guard/scripts/lib.sh
-out=$(doc_guard_claude_p test-session contract-test --tools "" <<< "input")
+expected=$(tests/fake-claude/claude < /dev/null)
 
-if [ "$(printf '%s' "$out" | jq -r '.result')" != "[]" ]; then
+out=$(PATH="$PWD/tests/fake-claude:$work/bin:$PATH" doc_guard_claude_p test-session contract-test --tools "" <<< "input")
+if [ "$out" != "$expected" ]; then
   echo "llm-log-contract: claude の出力がそのまま返っていない" >&2
   exit 1
 fi
-if [ "$(wc -l < "$log")" -ne 1 ]; then
-  echo "llm-log-contract: llm-runs.jsonl に 1 行だけ書かれていない" >&2
+if [ "$(cat "$work/args")" != "record llm-run --source doc-guard:contract-test --session test-session" ]; then
+  echo "llm-log-contract: claude-analysis に渡した引数が違う: $(cat "$work/args")" >&2
   exit 1
 fi
-if ! jq -e '
-    .v == 1
-    and .session_id == "test-session"
-    and .source == "doc-guard:contract-test"
-    and (.ts | type) == "string"
-    and (.cost_usd | type) == "number"
-    and (.usage.output_tokens | type) == "number"
-    and (.models | type) == "array"' "$log" > /dev/null; then
-  echo "llm-log-contract: ログの形が違う: $(cat "$log")" >&2
+if [ "$(cat "$work/stdin")" != "$expected" ]; then
+  echo "llm-log-contract: claude-analysis に claude の出力がそのまま渡っていない" >&2
+  exit 1
+fi
+
+rm "$work/bin/claude-analysis"
+out=$(PATH="$PWD/tests/fake-claude:$work/bin:/usr/bin:/bin" doc_guard_claude_p test-session contract-test --tools "" <<< "input")
+if [ "$out" != "$expected" ]; then
+  echo "llm-log-contract: claude-analysis が無いと claude の出力が返らない" >&2
   exit 1
 fi
