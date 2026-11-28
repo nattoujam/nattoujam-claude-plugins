@@ -81,7 +81,7 @@ if [ -z "$verdicts" ]; then
 記述がすべて必要だと考える場合は、自分の判断で残さず、そのまま応答を終えてください。未レビューのままであることはユーザーに直接表示されます。"
   findings=$(grep -a '^\[' "$work/items.md")
 else
-  header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。記述を削除するか、却下理由に当たらない形に直してください。
+  header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。doc-guard:$(doc_guard_target_skill "$target") の読み手に要らない記述は削除し、要る内容があればそれだけを書き直してください。
 却下が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の却下はユーザーに直接表示されます。同じ記述を再び却下することはありません。"
   findings=$(printf '%s' "$verdicts" | jq -r '.[] | select(.verdict == "reject") | "\(.id)\t\(.kind // "-")\t\(.category)\t\(.reason)"' |
     while IFS=$'\t' read -r id kind category reason; do
