@@ -77,7 +77,7 @@ if [ -n "$failed" ]; then
   report+="次のファイルは監査を実行できませんでした(claude -p の失敗または応答の形式違い)。
 $failed"
 fi
-header="指示文書の監査(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次を指摘しました。指摘に沿って直してください。
+header="指示文書の監査(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次を指摘しました。doc-guard:instruction-criteria の「ルールを書くとき」に従って直してください。
 指摘が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の指摘はユーザーに直接表示されます。同じ指摘を再び出すことはありません。"
 
 last="$state_dir/$session.instruction.audit.last"

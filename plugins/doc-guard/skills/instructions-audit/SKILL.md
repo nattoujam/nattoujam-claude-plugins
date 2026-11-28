@@ -1,13 +1,13 @@
 ---
 name: instructions-audit
-description: Audit Claude instruction files (CLAUDE.md, CLAUDE.local.md, AGENTS.md, and .md files under .claude/ such as rules, skills, agents, commands, output styles) as whole files, combining Claude Code's built-in prompt-audit with instruction-criteria, and report findings without editing them. Use when the user asks to review or take stock of rules or CLAUDE.md, e.g. "rulesをレビューして" / "CLAUDE.mdを見直して" / "指示文書の棚卸し". Unlike the Stop hook, which only sees changed lines, this checks whole-file problems such as identifiers that no longer exist and overlap with other instruction files.
+description: Audit Claude instruction files (CLAUDE.md, CLAUDE.local.md, AGENTS.md, and .md files under .claude/ such as rules, skills, agents, commands, output styles) as whole files, combining Claude Code's built-in prompt-audit with instruction-criteria, and report findings without editing them. Use when the user asks to review or take stock of rules or CLAUDE.md, e.g. "rulesをレビューして" / "CLAUDE.mdを見直して" / "指示文書の棚卸し". It checks whole-file problems such as identifiers that no longer exist, overlap with other instruction files, and rules added separately for the same purpose.
 ---
 
 # 指示文書の監査
 
-指示文書をファイル全体で読み、Stop hook の差分レビューでは拾えない問題を報告する。差分レビューは変更した行しか見ないので、コードが変わって古くなった記述や、別のファイルとの重複には気づけない。
+この作業で守るもの: 指示文書が目的を名指しした手引きのまま保たれ、同じ目的のルールが散らばっていないこと。
 
-ファイルは書き換えない。直すかどうか、どちらの文書に寄せるかはユーザーが決める。
+指示文書をファイル全体で読み、基準に合わない記述を報告する。ファイルは書き換えない。ユーザーに頼まれて監査したときは、直すかどうか、どちらの文書に寄せるかをユーザーに任せる。
 
 ## 対象
 
@@ -23,16 +23,15 @@ description: Audit Claude instruction files (CLAUDE.md, CLAUDE.local.md, AGENTS.
 
 | 種類 | 当たるもの | 確かめ方 |
 |---|---|---|
-| history・vague・copy・example | 基準の「書かないもの」 | 基準の文面と照らす |
-| stale | 名指ししたコードの識別子(関数・コンポーネント・prop・型の名前)が、今のリポジトリにない。過去の事例として名指ししたものも含む | Grep で探し、見つからないことを確かめる。消えた名前を残すと、Claude が存在しないものを探したり、同じ名前で作り直したりする |
-| duplicate | 別の指示文書(比較相手を含む)と同じ指示 | 片方だけ直されると矛盾に変わる |
+| `criteria: <基準の項目名>` | 基準の「書き方」「書かないもの」に合わない記述 | 基準の文面と照らす |
+| stale | 名指ししたコードの識別子(関数・コンポーネント・prop・型の名前)が、今のリポジトリにない | Grep で探し、見つからないことを確かめる。消えた名前を残すと、Claude が存在しないものを探したり、同じ名前で作り直したりする |
+| duplicate | 別の指示文書(比較相手を含む)か同じファイルの中に、同じ目的のルールがある。文面が違っても、守るものが同じなら当たる | 片方だけ直されると食い違う。指摘を受けるたびに別々に足されたルールは、ここで見つかる |
 | unmatched-paths | `paths` frontmatter のパターンに一致するファイルが 1 つもない | Glob で確かめる。一致するファイルがないルールは読み込まれない |
 
 ## prompt-audit と基準が食い違うとき
 
-instruction-criteria に従い、prompt-audit の指摘は報告から外す。prompt-audit は Claude Code に同梱された汎用の監査で、instruction-criteria はこのユーザーが決めた基準だから。食い違いは次の 2 つ。
+instruction-criteria に従い、prompt-audit の指摘は報告から外す。prompt-audit は Claude Code に同梱された汎用の監査で、instruction-criteria はこのユーザーが決めた基準だから。
 
-- prompt-audit は、過去の事例・Issue や PR の番号を「履歴の語り」として消す対象にする。instruction-criteria は、指示の理由として挙げる過去の事例と損失の規模を書いてよいものにしている。ただし、もう存在しない識別子を名指しした事例は stale として報告する
 - prompt-audit は、内容が一致している重複を残す。こちらは duplicate として報告する
 
 ## 報告

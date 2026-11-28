@@ -7,6 +7,7 @@
 - `bash` と `jq` — hook を含むプラグイン（`doc-guard` / `shell-guard`）に必要です
 - `git` — `doc-guard` に必要です
 - `claude-analysis`（任意）— 入っていると、`doc-guard` がレビューで使った `claude -p` の消費を記録します。無くても `doc-guard` は同じように動きます
+- `home/rules/philosophy.md` — `doc-guard` のスキル `instruction-criteria` が「思想」と呼ぶ 2 つの思想（シンプルさ・本質）の定義です。`./install.sh` で `~/.claude/rules/` に入ります。入れていないと、基準の中の「思想」が指す先がありません
 
 ## セットアップ
 
