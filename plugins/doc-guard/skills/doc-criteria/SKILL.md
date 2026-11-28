@@ -5,11 +5,11 @@ description: Criteria for which text to write in documents read by people. Load 
 
 # 人が読む文書の基準
 
+この作業で守るもの: 文書の読み手が、使う・経緯をたどるといった自分の目的に要る記述だけを、探し回らずに見つけられること。
+
 ## 書く場所
 
-`docs/` 配下に文書を新しく作らない。利用者に要る記述は README.md に書く。開発中の Claude Code に要る記述は CLAUDE.md に、`doc-guard:instruction-criteria` に従って書く。どちらにも当たらない記述は書かない。
-
-`docs/` に置いた文書は、ほとんどが実装の写しになり、読み手に固有の情報を持たなかったため。
+読み手が探す場所を 1 つにするため、記述の行き先を読み手で決める。利用者に要る記述は README.md に書く。開発中の Claude Code に要る記述は CLAUDE.md に、`doc-guard:instruction-criteria` に従って書く。どちらにも当たらない記述は書かない。`docs/` 配下に文書を新しく作らない。
 
 ユーザーが文書ファイルを指定して作るよう頼んだときだけ、その文書を作り、下の基準に従う。
 
