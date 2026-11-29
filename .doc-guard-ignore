@@ -1,3 +1,5 @@
-plugins/doc-guard/criteria/
-plugins/doc-guard/prompts/
 plugins/doc-guard/skills/
+plugins/dev-guide/criteria/
+plugins/dev-guide/skills/
+shared/criteria/
+shared/prompts/

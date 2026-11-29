@@ -6,8 +6,8 @@ session=$(printf '%s' "$input" | jq -r '.session_id // "nosession"')
 active=$(printf '%s' "$input" | jq -r '.stop_hook_active // false')
 
 here=$(dirname "${BASH_SOURCE[0]}")
-# shellcheck source=./lib.sh
-. "$here/lib.sh"
+# shellcheck source=../shared/scripts/lib.sh
+. "$here/../shared/scripts/lib.sh"
 
 state_dir=$(doc_guard_state_dir)
 work=$(mktemp -d)

@@ -2,9 +2,15 @@
 
 ## plugin のスクリプトから claude -p を呼ぶとき
 
-`claude -p` は直接書かず、`plugins/doc-guard/scripts/lib.sh` の `doc_guard_claude_p` を通して呼ぶ。`--no-session-persistence` の `claude -p` はトランスクリプトを残さないので、このラッパーが `claude-analysis record llm-run` に渡す結果が、hook による 5h 利用枠の消費を数える唯一の記録になる。ログの形は claude-analysis が決めるので、ラッパーでは結果を加工せずにそのまま渡す。直接呼ぶと、その消費は分析側で出どころ不明になる。
+`claude -p` は直接書かず、`shared/scripts/lib.sh` の `doc_guard_claude_p` を通して呼ぶ。`--no-session-persistence` の `claude -p` はトランスクリプトを残さないので、このラッパーが `claude-analysis record llm-run` に渡す結果が、hook による 5h 利用枠の消費を数える唯一の記録になる。ログの形は claude-analysis が決めるので、ラッパーでは結果を加工せずにそのまま渡す。直接呼ぶと、その消費は分析側で出どころ不明になる。
 
-doc-guard 以外の plugin で必要になったら、ラッパーを doc-guard の外へ出すかをユーザーに確認する。`tests/no-direct-claude-p.sh` は lib.sh 以外の呼び出しを失敗にする。
+`tests/no-direct-claude-p.sh` は lib.sh 以外の呼び出しを失敗にする。
+
+## plugin の間で共有するファイル
+
+複数の plugin の hook で使うスクリプト・prompt・基準は `shared/` に置き、各 plugin の直下の `shared` を `../../shared` への symlink にする。`shared/` の中のファイルは、`<plugin>/shared/` に置かれる前提でパスを書く。直す場所を 1 か所にしたまま、どの plugin も単体で入れて動くようにするため。marketplace の中を指す symlink は、plugin が cache に複製されるときに中身ごと複製される。
+
+`shared/scripts/lib.sh` は、ファイルの種類ごとに記述をどう取り出すか（文書とみなす拡張子、言語ごとのコメントの書式）を決める。そのうちどれを扱い、どの基準を当てるかは各 plugin の `scripts/target.sh` で決め、`shared/` には置かない。plugin どうしの対象の境界を、各 plugin の中だけで直せるようにするため。`shared/` のスクリプトが、渡された対象の種類で処理を変えるのは当たらない。
 
 ## README の依存に「任意」と書いたコマンドを呼ぶとき
 

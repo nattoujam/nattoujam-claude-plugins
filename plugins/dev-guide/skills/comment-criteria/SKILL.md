@@ -9,7 +9,7 @@ description: Criteria for which code comments and config-file comments to write.
 
 共通の基準と、コメントの基準の両方に従います。
 
-@${CLAUDE_PLUGIN_ROOT}/criteria/common.md
+@${CLAUDE_PLUGIN_ROOT}/shared/criteria/common.md
 
 <!-- criteria: comment -->
 

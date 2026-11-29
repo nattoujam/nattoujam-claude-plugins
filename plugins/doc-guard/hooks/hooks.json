@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/baseline.sh",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/baseline.sh",
             "timeout": 60
           }
         ]
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/baseline.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/baseline.sh"
           }
         ]
       },
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/criteria-gate.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/criteria-gate.sh"
           }
         ]
       }
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/doc-record.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/doc-record.sh"
           }
         ]
       },
@@ -46,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/criteria-gate.sh"
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/criteria-gate.sh"
           }
         ]
       }
@@ -56,12 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/diff-review.sh comment",
-            "timeout": 300
-          },
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/diff-review.sh doc",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/shared/scripts/diff-review.sh doc",
             "timeout": 300
           },
           {

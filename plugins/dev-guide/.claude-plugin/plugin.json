@@ -1,0 +1,11 @@
+{
+  "name": "dev-guide",
+  "displayName": "Dev Guide",
+  "version": "1.0.0",
+  "description": "Skills for writing software (code structure, test data, TypeScript functions, code comments, commits, pull requests), plus a hook that reviews changed code comments at stop.",
+  "author": {
+    "name": "nattoujam"
+  },
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
+}

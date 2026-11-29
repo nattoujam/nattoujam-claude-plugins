@@ -61,7 +61,7 @@ cache="$state_dir/$session.docreview.$hash"
 if [ ! -f "$cache" ]; then
   {
     cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
-    awk '/^<!-- criteria: [a-z-]+ -->$/ { on = 1 } on' "$here/../skills/$(doc_guard_target_skill "$target")/SKILL.md"
+    awk '/^<!-- criteria: [a-z-]+ -->$/ { on = 1 } on' "$DOC_GUARD_PLUGIN_ROOT/skills/$(doc_guard_target_skill "$target")/SKILL.md"
   } > "$work/system.md"
   out=$(doc_guard_claude_p "$session" "diff-review:$target" \
     --tools "" \
@@ -81,7 +81,7 @@ if [ -z "$verdicts" ]; then
 記述がすべて必要だと考える場合は、自分の判断で残さず、そのまま応答を終えてください。未レビューのままであることはユーザーに直接表示されます。"
   findings=$(grep -a '^\[' "$work/items.md")
 else
-  header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。doc-guard:$(doc_guard_target_skill "$target") の読み手に要らない記述は削除し、要る内容があればそれだけを書き直してください。
+  header="文書・コメントのレビュー(${DOC_GUARD_REVIEW_MODEL:-sonnet})が次の記述を却下しました。$DOC_GUARD_PLUGIN:$(doc_guard_target_skill "$target") の読み手に要らない記述は削除し、要る内容があればそれだけを書き直してください。
 却下が誤りだと考える場合は、自分の判断で残さず、直さないまま応答を終えてください。未解決の却下はユーザーに直接表示されます。同じ記述を再び却下することはありません。"
   findings=$(printf '%s' "$verdicts" | jq -r '.[] | select(.verdict == "reject") | "\(.id)\t\(.kind // "-")\t\(.category)\t\(.reason)"' |
     while IFS=$'\t' read -r id kind category reason; do
@@ -98,11 +98,11 @@ findings_hash=$(printf '%s' "$findings" | sha256sum | cut -d' ' -f1)
 
 if ((retries >= DOC_GUARD_MAX_RETRIES)) || [[ $active == true && -f $last && $(cat "$last") == "$findings_hash" ]]; then
   if [ -z "$verdicts" ]; then
-    summary="doc-guard: 文書・コメントのレビューを実行できないまま応答が終わりました。次の記述は未レビューです。"
+    summary="$DOC_GUARD_PLUGIN: 文書・コメントのレビューを実行できないまま応答が終わりました。次の記述は未レビューです。"
   elif ((retries >= DOC_GUARD_MAX_RETRIES)); then
-    summary="doc-guard: 差し戻しが上限の${DOC_GUARD_MAX_RETRIES}回に達したので、文書・コメントのレビューで却下された次の記述を残したまま応答を終えました。"
+    summary="$DOC_GUARD_PLUGIN: 差し戻しが上限の${DOC_GUARD_MAX_RETRIES}回に達したので、文書・コメントのレビューで却下された次の記述を残したまま応答を終えました。"
   else
-    summary="doc-guard: 文書・コメントのレビューで却下された記述が残ったまま応答が終わりました。"
+    summary="$DOC_GUARD_PLUGIN: 文書・コメントのレビューで却下された記述が残ったまま応答が終わりました。"
   fi
   jq -n --arg msg "$summary
 

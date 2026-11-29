@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+# <plugin>/shared は symlink で、.. で辿ると参照先の shared/ から上がって plugin の外に出るため、パスの文字列から取り除いている。
+DOC_GUARD_PLUGIN_ROOT=${BASH_SOURCE[0]%/shared/scripts/lib.sh}
+DOC_GUARD_PLUGIN=$(jq -r '.name' "$DOC_GUARD_PLUGIN_ROOT/.claude-plugin/plugin.json")
+# shellcheck source=/dev/null
+. "$DOC_GUARD_PLUGIN_ROOT/scripts/target.sh"
+
 doc_guard_match() {
   local rel=$1 pat=$2
   # shellcheck disable=SC2254
@@ -77,7 +83,7 @@ doc_guard_claude_p() {
     --no-session-persistence \
     --output-format json "$@" 2>/dev/null)
   printf '%s' "$out" |
-    claude-analysis record llm-run --source "doc-guard:$name" --session "$session" >/dev/null 2>&1 || true
+    claude-analysis record llm-run --source "$DOC_GUARD_PLUGIN:$name" --session "$session" >/dev/null 2>&1 || true
   printf '%s' "$out"
 }
 
@@ -131,50 +137,8 @@ doc_guard_review_style() {
   fi
 }
 
-doc_guard_linked_from_claude_home() {
-  local path entry target
-  path=$(readlink -f "$1") || return 1
-  for entry in "$HOME"/.claude/{CLAUDE.md,CLAUDE.local.md,rules,agents,commands,skills,output-styles} \
-    "$HOME"/.claude/{rules,agents,commands,skills,output-styles}/*; do
-    [ -L "$entry" ] || continue
-    target=$(readlink -f "$entry") || continue
-    [ "$path" = "$target" ] && return 0
-    case $path in "$target"/*) return 0 ;; esac
-  done
-  return 1
-}
-
-doc_guard_target() {
-  local root rel
-  if ! doc_guard_is_doc "$1"; then
-    echo comment
-    return
-  fi
-  if doc_guard_linked_from_claude_home "$1"; then
-    echo instruction
-    return
-  fi
-  root=$(git -C "$(dirname "$1")" rev-parse --show-toplevel 2>/dev/null)
-  rel=$(printf '%s' "${1#"${root:-/}"/}" | tr '[:upper:]' '[:lower:]')
-  case $(basename "$rel") in
-    claude.md|claude.local.md|agents.md|skill.md) echo instruction; return ;;
-  esac
-  case /$rel in
-    */.claude/*|*/agents/*|*/commands/*|*/skills/*|*/output-styles/*|*/prompts/*) echo instruction; return ;;
-  esac
-  echo doc
-}
-
 doc_guard_outline() {
   awk '/^(```|~~~)/ { fence = !fence; next } !fence && /^#{1,6}[ \t]/ { print; if (++n >= 40) exit }' "$1"
-}
-
-doc_guard_target_skill() {
-  case $1 in
-    comment) echo comment-criteria ;;
-    instruction) echo instruction-criteria ;;
-    doc) echo doc-criteria ;;
-  esac
 }
 
 DOC_GUARD_AWK_LIB='

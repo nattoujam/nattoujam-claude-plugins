@@ -12,8 +12,8 @@ cat > "$work/stdin"
 EOF
 chmod +x "$work/bin/claude-analysis"
 
-# shellcheck source=../plugins/doc-guard/scripts/lib.sh
-. plugins/doc-guard/scripts/lib.sh
+# shellcheck source=../shared/scripts/lib.sh
+. plugins/doc-guard/shared/scripts/lib.sh
 expected=$(tests/fake-claude/claude < /dev/null)
 
 out=$(PATH="$PWD/tests/fake-claude:$work/bin:$PATH" doc_guard_claude_p test-session contract-test --tools "" <<< "input")

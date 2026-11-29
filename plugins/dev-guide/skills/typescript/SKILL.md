@@ -1,4 +1,6 @@
 ---
+name: typescript
+description: How to define functions in TypeScript. Load this BEFORE writing or editing TypeScript (.ts, .tsx) code.
 paths:
   - "**/*.ts"
   - "**/*.tsx"

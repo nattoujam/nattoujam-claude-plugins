@@ -17,7 +17,7 @@ description: Criteria for which text to write in documents read by people. Load 
 
 書く文書が何のためのもので、誰が読むかを先に決め、見出しの括弧と読み手の説明がそれに合う節の基準に従います。ファイル名だけで決めません。共通の基準は、見出しの括弧に書かれた対象に当てはまるときだけ従います。
 
-@${CLAUDE_PLUGIN_ROOT}/criteria/common.md
+@${CLAUDE_PLUGIN_ROOT}/shared/criteria/common.md
 
 <!-- criteria: readme -->
 
