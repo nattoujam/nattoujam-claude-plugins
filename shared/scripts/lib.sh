@@ -18,10 +18,22 @@ doc_guard_match() {
   return 1
 }
 
+# mod のソースの clone のように外側の repo の中に置いた repo のファイルも、外側の repo の .doc-guard-ignore で外せるようにするため、囲む repo をすべてたどる。
 doc_guard_ignored() {
-  local path=$1 root rel_root rel_cwd pat line pats=()
-  root=$(git -C "$(dirname "$path")" rev-parse --show-toplevel 2>/dev/null)
-  [ -n "$root" ] || root=$PWD
+  local path=$1 root
+  root=$(git -C "$(dirname "$path")" rev-parse --show-toplevel 2>/dev/null) || {
+    doc_guard_ignored_in_root "$PWD" "$path"
+    return
+  }
+  while :; do
+    doc_guard_ignored_in_root "$root" "$path" && return 0
+    [ "$root" != / ] || return 1
+    root=$(git -C "$(dirname "$root")" rev-parse --show-toplevel 2>/dev/null) || return 1
+  done
+}
+
+doc_guard_ignored_in_root() {
+  local root=$1 path=$2 rel_root rel_cwd pat line pats=()
   rel_root=${path#"$root"/}
   rel_cwd=${path#"$PWD"/}
 
