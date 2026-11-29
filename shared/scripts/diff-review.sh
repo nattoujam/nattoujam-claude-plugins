@@ -60,18 +60,19 @@ cache="$state_dir/$session.docreview.$hash"
 
 if [ ! -f "$cache" ]; then
   {
-    cat "$here/../prompts/diff-reviewer.md" "$here/../criteria/common.md"
+    cat "$here/../prompts/diff-reviewer.md"
+    printf '\n## 基準の選び方\n\n'
+    cat "$here/../criteria/selection.md"
+    printf '\n# 基準\n\n'
+    cat "$here/../criteria/common.md"
     awk '/^<!-- criteria: [a-z-]+ -->$/ { on = 1 } on' "$DOC_GUARD_PLUGIN_ROOT/skills/$(doc_guard_target_skill "$target")/SKILL.md"
   } > "$work/system.md"
   out=$(doc_guard_claude_p "$session" "diff-review:$target" \
     --tools "" \
+    --json-schema "$(cat "$here/../prompts/diff-review.schema.json")" \
     --system-prompt-file "$work/system.md" < "$work/items.md")
-  verdicts=$(printf '%s' "$out" | jq -r '.result // empty' 2>/dev/null | awk '/^\[/ { on = 1 } on { print } on && /\]$/ { exit }')
-  if printf '%s' "$verdicts" | jq -e 'type == "array"' >/dev/null 2>&1; then
-    printf '%s' "$verdicts" > "$cache"
-  else
-    verdicts=""
-  fi
+  verdicts=$(printf '%s' "$out" | jq -c '.structured_output.verdicts // empty' 2>/dev/null)
+  [ -n "$verdicts" ] && printf '%s' "$verdicts" > "$cache"
 else
   verdicts=$(cat "$cache")
 fi

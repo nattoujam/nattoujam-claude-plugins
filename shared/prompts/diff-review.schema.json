@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "kind": { "type": "string" },
+          "verdict": { "enum": ["keep", "reject"] },
+          "category": {
+            "enum": ["history", "rationale", "restate", "deliberation", "extra", "mechanism", "deployment", "copy", "unlisted", null]
+          },
+          "reason": { "type": "string" }
+        },
+        "required": ["id", "kind", "verdict", "category", "reason"]
+      }
+    }
+  },
+  "required": ["verdicts"]
+}

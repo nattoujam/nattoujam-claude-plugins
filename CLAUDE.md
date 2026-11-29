@@ -4,8 +4,6 @@
 
 `claude -p` は直接書かず、`shared/scripts/lib.sh` の `doc_guard_claude_p` を通して呼ぶ。`--no-session-persistence` の `claude -p` はトランスクリプトを残さないので、このラッパーが `claude-analysis record llm-run` に渡す結果が、hook による 5h 利用枠の消費を数える唯一の記録になる。ログの形は claude-analysis が決めるので、ラッパーでは結果を加工せずにそのまま渡す。直接呼ぶと、その消費は分析側で出どころ不明になる。
 
-`tests/no-direct-claude-p.sh` は lib.sh 以外の呼び出しを失敗にする。
-
 ## plugin の間で共有するファイル
 
 複数の plugin の hook で使うスクリプト・prompt・基準は `shared/` に置き、各 plugin の直下の `shared` を `../../shared` への symlink にする。`shared/` の中のファイルは、`<plugin>/shared/` に置かれる前提でパスを書く。直す場所を 1 か所にしたまま、どの plugin も単体で入れて動くようにするため。marketplace の中を指す symlink は、plugin が cache に複製されるときに中身ごと複製される。
@@ -23,4 +21,4 @@ plugin は、README の `## 依存` で任意としたコマンド（`claude-ana
 
 ## テスト
 
-`tests/*.sh` は `.githooks/pre-commit` からコミットのたびに走る。clone した直後は `git config core.hooksPath .githooks` を実行して有効にする。
+`tests/*.sh` は `.githooks/pre-commit` からコミットのたびに走る。
