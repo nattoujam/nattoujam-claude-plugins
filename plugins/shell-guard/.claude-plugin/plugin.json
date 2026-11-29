@@ -1,7 +1,7 @@
 {
   "name": "shell-guard",
   "displayName": "Shell Guard",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Hooks that deny throwaway python heredocs in Bash unless the command carries a reason line, and killing processes by name or pattern.",
   "author": {
     "name": "nattoujam"
